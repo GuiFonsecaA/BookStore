@@ -252,7 +252,6 @@ Domain
 ### Armazenamento de Arquivos
 
 * Azure Blob Storage
-* Implementação In-Memory para ambiente de desenvolvimento
 
 ---
 
