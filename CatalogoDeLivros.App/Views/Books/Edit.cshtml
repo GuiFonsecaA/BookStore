@@ -1,0 +1,17 @@
+﻿@model CatalogoDeLivros.App.Models.BookFormModel
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h2>Editar</h2>
+
+@{
+    // if page was passed a DTO previously, map fields (controller now should pass BookFormModel)
+}
+
+@Html.Partial("_Form", Model)
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

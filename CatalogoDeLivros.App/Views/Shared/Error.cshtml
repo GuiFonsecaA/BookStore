@@ -1,0 +1,20 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<div class="alert alert-danger">
+    <h4 class="alert-heading">Ocorreu um problema na aplicação e iremos tratar em breve</h4>
+    <p>Pedimos desculpas pelo transtorno. Caso precise, anote o código de requisição abaixo e contate o suporte.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>Código de requisição:</strong> <code>@Model.RequestId</code></p>
+    }
+
+    <hr />
+    <h5>Detalhes técnicos</h5>
+    <pre style="white-space:pre-wrap;">@(
+        // prefer explicit TempData exception (set by HomeController) else model.Exception
+        (TempData["ExceptionMessage"] as string) ?? Model.Exception ?? "Nenhuma informação técnica disponível."
+    )</pre>
+</div>

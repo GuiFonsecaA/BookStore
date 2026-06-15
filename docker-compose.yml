@@ -1,0 +1,51 @@
+﻿version: '3.8'
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "123456a@"
+      ACCEPT_EULA: Y
+    ports:
+      - 1433:1433
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:1433]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  redis:
+    image: redis:7
+    ports:
+      - 6379:6379
+  dbinit:
+    image: mcr.microsoft.com/mssql-tools
+    depends_on:
+      - sqlserver
+    command: ["sh", "-c", "until /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P \"123456a@\" -Q \"IF DB_ID(N'CatalogoDeLivrosDb') IS NULL CREATE DATABASE [CatalogoDeLivrosDb];\"; do echo waiting; sleep 2; done; echo created"]
+  api:
+    build:
+      context: .
+      dockerfile: CatalogoDeLivros.API/Dockerfile
+    depends_on:
+      - sqlserver
+      - redis
+      - dbinit
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=CatalogoDeLivrosDb;User Id=sa;Password=123456a@;TrustServerCertificate=True;
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__AzureBlob=DefaultEndpointsProtocol=https;AccountName=nomeDoSeuBlob;AccountKey=suaChaveBlob;EndpointSuffix=core.windows.net
+    ports:
+      - 5150:8080
+  app:
+    build:
+      context: .
+      dockerfile: CatalogoDeLivros.App/Dockerfile
+    depends_on:
+      - api
+      - dbinit
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=CatalogoDeLivrosDb;User Id=sa;Password=123456a@;TrustServerCertificate=True;
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__AzureBlob=DefaultEndpointsProtocol=https;AccountName=blobcapas;AccountKey=4Q5EZv6hEOuOibTnJgRUNcsO7OBC1iKZlHfgDs/MjKfBYfI24GupQ4zIImPmmpzd7YD6BZFgtvUS+AStVq8tPA==;EndpointSuffix=core.windows.net
+      - ApiBaseUrl=http://api:8080/
+    ports:
+      - 5000:8080

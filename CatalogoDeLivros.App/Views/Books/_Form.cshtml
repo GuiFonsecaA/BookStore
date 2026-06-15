@@ -1,0 +1,120 @@
+@model CatalogoDeLivros.App.Models.BookFormModel
+@{
+    var readOnly = ViewBag.ReadOnly ?? false;
+    var publicationDateText = Model?.PublicationDate is DateTime pdt ? pdt.ToString("yyyy-MM-dd") : string.Empty;
+    var coverText = string.IsNullOrEmpty(Model?.CoverUrl) ? "No image" : Model.CoverUrl;
+}
+
+@if (!readOnly)
+{
+    <form asp-action="Edit" asp-route-id="@Model?.Id" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="CoverUrl" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Título</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Author" class="form-label">Autor</label>
+            <input asp-for="Author" class="form-control" />
+            <span asp-validation-for="Author" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Discipline" class="form-label">Disciplina</label>
+            <input asp-for="Discipline" class="form-control" />
+            <span asp-validation-for="Discipline" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SeriesOrYear" class="form-label">Série / Ano</label>
+            <input asp-for="SeriesOrYear" class="form-control" />
+            <span asp-validation-for="SeriesOrYear" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Descrição</label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="PublicationDate" class="form-label">Data de Publicação</label>
+            <input asp-for="PublicationDate" type="date" class="form-control" />
+            <span asp-validation-for="PublicationDate" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label">Status</label>
+            <select asp-for="Status" class="form-select">
+                @{ var s = Model?.Status ?? "Available"; }
+                <option value="Available" selected="@(s=="Available")">Available</option>
+                <option value="Unavailable" selected="@(s=="Unavailable")">Unavailable</option>
+                <option value="Archived" selected="@(s=="Archived")">Archived</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Capa atual</label>
+            @if(!string.IsNullOrEmpty(Model?.CoverUrl)) {
+                <div class="mb-2">
+                    <img src="@Model.CoverUrl" alt="cover" style="width:380px;height:120px;object-fit:cover;border:1px solid #ddd;" />
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+    </form>
+
+    <div class="mt-3">
+        <label class="form-label">Enviar nova capa</label>
+        <form asp-action="UploadCover" asp-route-id="@Model?.Id" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="file" name="file" accept="image/*" class="form-control mb-2" />
+            <button type="submit" class="btn btn-sm btn-outline-primary">Upload Capa</button>
+        </form>
+    </div>
+}
+else
+{
+    <div>
+        <div class="mb-3">
+            <label class="form-label">Título</label>
+            <p class="form-control-plaintext">@Model?.Title</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Autor</label>
+            <p class="form-control-plaintext">@Model?.Author</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Disciplina</label>
+            <p class="form-control-plaintext">@Model?.Discipline</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Série / Ano</label>
+            <p class="form-control-plaintext">@Model?.SeriesOrYear</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Descrição</label>
+            <p class="form-control-plaintext">@Model?.Description</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Data de Publicação</label>
+            <p class="form-control-plaintext">@publicationDateText</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Imagem da Capa</label>
+            @if(!string.IsNullOrEmpty(Model?.CoverUrl)) {
+                <img src="@Model.CoverUrl" alt="cover" style="width:80px;height:40px;object-fit:cover;border:1px solid #ddd;" />
+            } else {
+                <p class="form-control-plaintext">@coverText</p>
+            }
+            <div class="mt-3">
+                <button id="btnShowHistory" class="btn btn-outline-secondary" data-book-id="@Model?.Id">Exibir Histórico</button>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+    </div>
+}
+
+

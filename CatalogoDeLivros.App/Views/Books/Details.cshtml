@@ -1,0 +1,31 @@
+@model CatalogoDeLivros.App.Models.BookFormModel
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h2>Detalhes</h2>
+
+@{ 
+    // Render the form partial but in read-only mode by setting a ViewBag flag
+    ViewBag.ReadOnly = true;
+}
+
+@Html.Partial("_Form", Model)
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function(){
+            document.addEventListener('DOMContentLoaded', function(){
+                var btn = document.getElementById('btnShowHistory');
+                if(!btn) return;
+                btn.addEventListener('click', async function(){
+                    var id = btn.getAttribute('data-book-id');
+                    if(!id) return;
+                    // open the full history page for this book
+                    window.location.href = '/Books/History/' + id;
+                });
+            });
+        })();
+    </script>
+}

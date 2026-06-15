@@ -1,0 +1,11 @@
+﻿@using System.Linq
+@model IEnumerable<CatalogoDeLivros.Application.DTOs.BookDto>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<h1>Available Books</h1>
+
+@* Reuse the books list markup *@
+<partial name="../Books/Index.cshtml" model="Model" />

@@ -1,0 +1,68 @@
+﻿@model CatalogoDeLivros.App.Models.BookFormModel
+
+@{
+    ViewData["Title"] = "Cadastro de Livro";
+}
+
+<h1>Cadastro de Livro</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Título</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Author" class="form-label">Autor</label>
+        <input asp-for="Author" class="form-control" />
+        <span asp-validation-for="Author" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Discipline" class="form-label">Disciplina</label>
+        <input asp-for="Discipline" class="form-control" />
+        <span asp-validation-for="Discipline" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SeriesOrYear" class="form-label">Série / Ano</label>
+        <input asp-for="SeriesOrYear" class="form-control" />
+        <span asp-validation-for="SeriesOrYear" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PublicationDate" class="form-label">Data de Publicação</label>
+        <input asp-for="PublicationDate" type="date" class="form-control" />
+        <span asp-validation-for="PublicationDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label">Status</label>
+        <select asp-for="Status" class="form-select">
+            <option value="Available">Available</option>
+            <option value="Unavailable">Unavailable</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Capa do Livro</label>
+        <input type="file" name="coverFile" accept="image/*" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Descrição</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Voltar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

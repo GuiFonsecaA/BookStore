@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="CatalogoDeLivros.API/CatalogoDeLivros.API.csproj" />
+  <Project Path="CatalogoDeLivros.App/CatalogoDeLivros.App.csproj" />
+  <Project Path="CatalogoDeLivros.Application/CatalogoDeLivros.Application.csproj" />
+  <Project Path="CatalogoDeLivros.Domain/CatalogoDeLivros.Domain.csproj" />
+  <Project Path="CatalogoDeLivros.Infrastructure/CatalogoDeLivros.Infrastructure.csproj" />
+  <Project Path="CatalogoDeLivros.Tests/CatalogoDeLivros.Tests.csproj" />
+</Solution>
