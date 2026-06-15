@@ -1,74 +1,312 @@
-﻿CatalogoDeLivros
-Descrição
-Este repositório contém uma solução .NET 10 que implementa um catálogo de livros composto por uma API e uma aplicação cliente (MVC/Razor). Principais projetos:
-•	CatalogoDeLivros.API — Web API (ASP.NET Core, EF Core, Redis cache, integração com Azure Blob)
-•	CatalogoDeLivros.App — Aplicação MVC (Razor) que consome a API
-•	CatalogoDeLivros.Domain / CatalogoDeLivros.Application / CatalogoDeLivros.Infrastructure — camadas de domínio, aplicação e infraestrutura
-•	CatalogoDeLivros.Tests — testes unitários (xUnit)
-Pré-requisitos
-•	.NET 10 SDK
-•	Docker \& Docker Compose (para executar SQL Server + Redis + containers)
-•	Conta Azure Storage para upload de capas. Alterar nas configurações da aplicação (appsettings) e no Docker compose a sua chave publica do Azure Storage
-Como rodar a aplicação
+# 📚 Catálogo de Livros
 
-1. Pelo Visual Studio
-•	Abra a solução CatalogoDeLivros.slnx no Visual Studio
-•	Defina o(s) projeto(s) de inicialização (API e/ou App)
-•	Configure appsettings.Development.json (ConnectionStrings:DefaultConnection e, opcionalmente, ConnectionStrings:AzureBlob)
-•	Execute (F5 ou Ctrl+F5)
-2. Pelo Visual Studio Code / CLI
-•	Abra a pasta da solução
-•	(Opcional) Restaure ferramentas e aplique migrations:
-•	dotnet tool restore
-•	dotnet ef database update -p CatalogoDeLivros.Infrastructure -s CatalogoDeLivros.API
-•	Execute os projetos:
-•	dotnet run --project CatalogoDeLivros.API
-•	dotnet run --project CatalogoDeLivros.App
-3. Pelo Docker Compose
-•	Certifique-se que o Docker está rodando
-•	No diretório raiz da solução execute:
-•	docker compose up --build
-•	Endpoints padrão:
-•	API: http://localhost:5150
-•	App (cliente): http://localhost:5000
-Funcionalidades do sistema
-•	Cadastro de livros: título, autor, disciplina, série/ano, descrição, data de publicação, status e capa.
-•	Edição/atualização de livros com persistência de versão (histórico).
-•	Upload de capa (armazenamento em Blob ou implementação in-memory para dev).
-•	Visualização do histórico de versões por livro (grid com todos os campos salvos em cada versão).
-Como utilizar
-•	Na página inicial (lista de livros) você pode filtrar por texto, navegar por páginas e abrir detalhes de cada livro.
-•	Na tela de Detalhes há um botão "Exibir Histórico" para ver o histórico completo do livro.
-•	Na tela de Edição é possível alterar campos e enviar nova capa.
-Rodando migrações manualmente
-•	Pelo CLI, a partir da raiz da solução: dotnet ef database update -p CatalogoDeLivros.Infrastructure -s CatalogoDeLivros.API (-p aponta para o projeto que contém o DbContext; -s aponta para o projeto de inicialização)
-Arquitetura e tecnologias
-•	Plataforma: .NET 10 (C#)
-•	Arquitetura: camadas (Domain / Application / Infrastructure)
-•	Domain: entidades e interfaces
-•	Application: serviços e DTOs
-•	Infrastructure: EF Core DbContext, repositories, integrações (Blob, Redis)
-•	API: ASP.NET Core Web API (CatalogoDeLivros.API)
-•	EF Core (Microsoft.EntityFrameworkCore) para acesso a dados
-•	SQL Server (pode rodar em container via Docker Compose)
-•	Redis (cache distribuído, opcional)
-•	Integração com Azure Blob Storage para armazenar capas (implementações real e in-memory para desenvolvimento)
-•	Client: ASP.NET Core MVC / Razor (CatalogoDeLivros.App)
-•	Consome a API via HttpClient (configurado com ApiBaseUrl)
-•	Views Razor com componentes parciais para formulários e validação
-•	Testes: xUnit e Moq para testes unitários da camada de aplicação e repositórios
-•	Observabilidade: Serilog para logs em console e arquivos
-Estrutura de pastas
-•	CatalogoDeLivros.API/  -> API
-•	CatalogoDeLivros.App/  -> Aplicação cliente (MVC/Razor)
-•	CatalogoDeLivros.Application/ -> Serviços da aplicação, DTOs
-•	CatalogoDeLivros.Infrastructure/ -> EF DbContext, repositories, blob/redis implementations
-•	CatalogoDeLivros.Domain/ -> Entidades e interfaces
-•	docker-compose.yml -> arquivo para subir dependências e containers localmente (SQL Server, Redis, API, App)
-Boas práticas
-•	Não coloque segredos reais no docker-compose para produção; use secret managers.
-•	Para produção, use certificados válidos para SQL Server/TLS e não use TrustServerCertificate=True.
-•	Automatize migrations em CI/CD e execute validações de integração.
-Contato
-Se precisar de ajustes na documentação ou nos scripts, descreva o que deseja alterar.
+## Descrição
 
+Este repositório contém uma solução **.NET 10** que implementa um catálogo de livros composto por uma API e uma aplicação cliente MVC/Razor.
+
+### Projetos da Solução
+
+* **CatalogoDeLivros.API** — Web API desenvolvida com ASP.NET Core, Entity Framework Core, Redis Cache e integração com Azure Blob Storage.
+* **CatalogoDeLivros.App** — Aplicação MVC (Razor) responsável por consumir a API.
+* **CatalogoDeLivros.Domain** — Camada de domínio contendo entidades e contratos.
+* **CatalogoDeLivros.Application** — Camada de aplicação contendo serviços e DTOs.
+* **CatalogoDeLivros.Infrastructure** — Camada de infraestrutura com persistência e integrações externas.
+* **CatalogoDeLivros.Tests** — Projeto de testes unitários utilizando xUnit.
+
+---
+
+## Pré-requisitos
+
+Antes de executar a aplicação, certifique-se de possuir:
+
+* .NET 10 SDK
+* Docker e Docker Compose
+* Conta no Azure Storage (para upload das capas dos livros)
+
+> **Importante:** Configure sua chave de acesso do Azure Storage nos arquivos `appsettings` e no `docker-compose.yml`.
+
+---
+
+## Como Executar a Aplicação
+
+### Visual Studio
+
+1. Abra a solução `CatalogoDeLivros.slnx`.
+2. Defina os projetos de inicialização desejados (`API` e/ou `App`).
+3. Configure o arquivo `appsettings.Development.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "...",
+    "AzureBlob": "..."
+  }
+}
+```
+
+4. Execute a aplicação utilizando:
+
+   * `F5` (Debug)
+   * `Ctrl + F5` (Sem Debug)
+
+---
+
+### Visual Studio Code / CLI
+
+Abra a pasta raiz da solução e execute os comandos abaixo.
+
+#### Restaurar ferramentas e aplicar migrations
+
+```bash
+dotnet tool restore
+
+dotnet ef database update \
+  -p CatalogoDeLivros.Infrastructure \
+  -s CatalogoDeLivros.API
+```
+
+#### Executar a API
+
+```bash
+dotnet run --project CatalogoDeLivros.API
+```
+
+#### Executar a Aplicação MVC
+
+```bash
+dotnet run --project CatalogoDeLivros.App
+```
+
+---
+
+### Docker Compose
+
+1. Certifique-se de que o Docker esteja em execução.
+2. Na raiz da solução execute:
+
+```bash
+docker compose up --build
+```
+
+#### Endpoints padrão
+
+| Serviço       | URL                   |
+| ------------- | --------------------- |
+| API           | http://localhost:5150 |
+| Aplicação MVC | http://localhost:5000 |
+
+---
+
+## Funcionalidades
+
+### 📖 Gerenciamento de Livros
+
+* Cadastro de livros contendo:
+
+  * Título
+  * Autor
+  * Disciplina
+  * Série/Ano
+  * Descrição
+  * Data de publicação
+  * Status
+  * Capa
+
+### ✏️ Controle de Versão
+
+* Edição e atualização de livros.
+* Histórico completo das alterações realizadas.
+* Persistência das versões anteriores.
+
+### ☁️ Upload de Capas
+
+* Armazenamento utilizando Azure Blob Storage.
+* Implementação In-Memory disponível para desenvolvimento local.
+
+### 🕒 Histórico de Alterações
+
+* Visualização do histórico completo de versões.
+* Exibição de todos os campos salvos em cada atualização.
+
+---
+
+## Como Utilizar
+
+### Lista de Livros
+
+Na página inicial é possível:
+
+* Pesquisar livros por texto.
+* Navegar entre páginas.
+* Visualizar detalhes de um livro.
+
+### Detalhes do Livro
+
+Na tela de detalhes existe o botão **"Exibir Histórico"**, que permite consultar todas as versões registradas do livro.
+
+### Edição de Livro
+
+Na tela de edição é possível:
+
+* Alterar informações do livro.
+* Atualizar a capa.
+* Salvar uma nova versão do registro.
+
+---
+
+## Executando Migrations Manualmente
+
+Caso seja necessário atualizar o banco manualmente:
+
+```bash
+dotnet ef database update \
+  -p CatalogoDeLivros.Infrastructure \
+  -s CatalogoDeLivros.API
+```
+
+### Parâmetros
+
+| Parâmetro | Descrição                             |
+| --------- | ------------------------------------- |
+| `-p`      | Projeto que contém o `DbContext`      |
+| `-s`      | Projeto de inicialização da aplicação |
+
+---
+
+## Arquitetura e Tecnologias
+
+### Plataforma
+
+* .NET 10
+* C#
+
+### Arquitetura
+
+Arquitetura em camadas:
+
+```text
+Domain
+│
+├── Application
+│
+├── Infrastructure
+│
+└── API / MVC
+```
+
+### Camadas
+
+#### Domain
+
+* Entidades
+* Interfaces
+* Regras de negócio
+
+#### Application
+
+* Serviços de aplicação
+* DTOs
+* Casos de uso
+
+#### Infrastructure
+
+* Entity Framework Core
+* DbContext
+* Repositórios
+* Integração com Redis
+* Integração com Azure Blob Storage
+
+#### API
+
+* ASP.NET Core Web API
+
+#### Cliente
+
+* ASP.NET Core MVC
+* Razor Pages
+* HttpClient para consumo da API
+
+#### Testes
+
+* xUnit
+* Moq
+
+#### Observabilidade
+
+* Serilog
+* Logs em console
+* Logs em arquivos
+
+---
+
+## Infraestrutura
+
+### Banco de Dados
+
+* SQL Server
+* Suporte para execução em containers Docker
+
+### Cache
+
+* Redis (opcional)
+
+### Armazenamento de Arquivos
+
+* Azure Blob Storage
+* Implementação In-Memory para ambiente de desenvolvimento
+
+---
+
+## Estrutura de Pastas
+
+```text
+CatalogoDeLivros.API/
+│
+├── API ASP.NET Core
+
+CatalogoDeLivros.App/
+│
+├── Aplicação MVC / Razor
+
+CatalogoDeLivros.Application/
+│
+├── Serviços de aplicação
+└── DTOs
+
+CatalogoDeLivros.Domain/
+│
+├── Entidades
+└── Interfaces
+
+CatalogoDeLivros.Infrastructure/
+│
+├── DbContext
+├── Repositórios
+├── Integrações Blob Storage
+└── Integrações Redis
+
+CatalogoDeLivros.Tests/
+│
+└── Testes unitários
+
+docker-compose.yml
+│
+└── SQL Server, Redis, API e Aplicação MVC
+```
+
+---
+
+## Boas Práticas
+
+* Nunca armazene segredos reais em arquivos de configuração versionados.
+* Utilize serviços de gerenciamento de segredos em ambientes produtivos.
+* Configure certificados válidos para conexões TLS/SSL.
+* Evite utilizar `TrustServerCertificate=True` em produção.
+* Automatize migrations e validações por meio de pipelines CI/CD.
+* Realize testes de integração antes da publicação.
+
+---
+
+## Contato
+
+Caso deseje sugerir melhorias, reportar problemas ou contribuir com a documentação, abra uma issue ou envie uma solicitação de alteração no repositório.
