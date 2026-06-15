@@ -121,7 +121,6 @@ docker compose up --build
 ### ☁️ Upload de Capas
 
 * Armazenamento utilizando Azure Blob Storage.
-* Implementação In-Memory disponível para desenvolvimento local.
 
 ### 🕒 Histórico de Alterações
 
