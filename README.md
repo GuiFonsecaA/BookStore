@@ -93,7 +93,7 @@ docker compose up --build
 | Serviço       | URL                   |
 | ------------- | --------------------- |
 | API           | http://localhost:5150 |
-| Aplicação MVC | http://localhost:5000 |
+| Aplicação MVC | http://localhost:8080 |
 
 ---
 
